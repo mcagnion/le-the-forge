@@ -123,6 +123,8 @@ export interface BuildListItem
 
 export interface GearSlot {
   slot: string;
+  source_slot?: string;
+  _raw?: Record<string, unknown>;
   item_name?: string;
   rarity?: string;
   affixes?: AffixOnItem[];
@@ -131,6 +133,7 @@ export interface GearSlot {
 export interface AffixOnItem {
   name: string;
   tier: number;
+  roll?: number;
   sealed: boolean;
 }
 

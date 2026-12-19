@@ -2506,6 +2506,7 @@
   },
   "avarice": {
     "name": "Avarice",
+    "let_id": "UAzCMoZlI",
     "slot": "gloves",
     "base": "Leather Gloves",
     "implicit": "+10 Armour; +5–10 Mana",

@@ -94,6 +94,7 @@ def _get_skill_id_map() -> Dict[str, str]:
             for v in skills_data.values()
             if isinstance(v, dict) and "id" in v and "name" in v
         }
+        _SKILL_ID_TO_NAME["sndr1"] = "Rive"
         logger.info("LET importer: loaded %d skill ID mappings", len(_SKILL_ID_TO_NAME))
     except Exception as exc:
         logger.warning("LET importer: could not load skill ID map: %s", exc)
@@ -183,7 +184,7 @@ def _get_affix_map() -> Dict[str, dict]:
         with open(path, encoding="utf-8") as f:
             affixes = json.load(f)
         for affix in affixes:
-            affix_id = affix.get("affix_id") or affix.get("id")
+            affix_id = affix.get("affix_id", affix.get("id"))
             if affix_id is not None:
                 _AFFIX_MAP[str(affix_id)] = affix
         logger.info("LET importer: loaded %d affix entries", len(_AFFIX_MAP))
@@ -843,7 +844,7 @@ class LastEpochToolsImporter(BaseImporter):
             )
 
         mastery = _MASTERY_MAP.get(char_class, {}).get(mastery_id, "")
-        if not mastery:
+        if not mastery and mastery_id != 0:
             missing_fields.append("mastery")
 
         logger.info(
@@ -919,7 +920,7 @@ class LastEpochToolsImporter(BaseImporter):
                 f"(level {level} {char_class}{' — ' + mastery if mastery else ''})"
             ),
             "character_class": char_class,
-            "mastery": mastery or _MASTERY_MAP.get(char_class, {}).get(1, ""),
+            "mastery": mastery,
             "level": level,
             "passive_tree": passive_tree,
             "skills": skills,
@@ -957,7 +958,7 @@ class LastEpochToolsImporter(BaseImporter):
             or build_info.get("items")
         )
 
-        if not raw_equipment:
+        if not raw_equipment and not build_info.get("idols"):
             logger.info("LET importer: no gear/equipment data in build")
             return []
 
@@ -967,12 +968,14 @@ class LastEpochToolsImporter(BaseImporter):
             items_iter = [(idx, v) for idx, v in enumerate(raw_equipment)]
         elif isinstance(raw_equipment, dict):
             items_iter = list(raw_equipment.items())
-        else:
+        elif raw_equipment is not None:
             logger.warning(
                 "LET importer: unexpected equipment type %s, skipping gear",
                 type(raw_equipment).__name__,
             )
             return []
+
+        items_iter.extend(("idol_altar", idol) for idol in build_info.get("idols", []) or [])
 
         # Log the actual structure for diagnostics
         if items_iter:
@@ -1040,6 +1043,11 @@ class LastEpochToolsImporter(BaseImporter):
                     slot_name = _EQUIP_SLOT_MAP.get(int(slot_key), f"slot_{slot_key}")
                 except (ValueError, TypeError):
                     slot_name = f"slot_{slot_key}"
+
+            if isinstance(item_raw.get("id"), str) and not item_raw["id"].isdigit():
+                from .let_identifiers import parse_encoded_item
+                gear.append(parse_encoded_item(item_raw, slot_name, missing_fields))
+                continue
 
             # Base type — LE Tools 'id' field may be:
             #   - An integer base item type ID

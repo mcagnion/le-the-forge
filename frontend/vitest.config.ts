@@ -22,6 +22,9 @@ export default defineConfig({
     globals: true,
   },
   resolve: {
-    alias: { '@': path.resolve(__dirname, './src') },
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@constants': path.resolve(__dirname, '../backend/src/constants'),
+    },
   },
 });

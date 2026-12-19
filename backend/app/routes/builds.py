@@ -24,6 +24,7 @@ from app.schemas import (
     BuildCreateSchema,
     BuildUpdateSchema,
     VoteSchema,
+    validate_mastery_class,
 )
 from app.services import build_service
 from app.utils.auth import login_required, get_current_user
@@ -214,6 +215,8 @@ def update_build(slug: str):
 
     try:
         data = build_update_schema.load(request.get_json() or {})
+        if "mastery" in data:
+            validate_mastery_class(build.character_class, data["mastery"])
     except ValidationError as e:
         return validation_error(e)
 

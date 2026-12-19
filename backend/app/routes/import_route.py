@@ -72,6 +72,7 @@ def _get_skill_id_map() -> Dict[str, str]:
             for v in skills_data.values()
             if isinstance(v, dict) and "id" in v and "name" in v
         }
+        _SKILL_ID_TO_NAME["sndr1"] = "Rive"
         logger.info(
             "import: loaded %d skill ID mappings from %s",
             len(_SKILL_ID_TO_NAME), data_path,

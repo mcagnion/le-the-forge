@@ -27,6 +27,15 @@ VALID_TIERS = ["S", "A", "B", "C"]
 VALID_RARITIES = [r for r in ITEM_RARITIES if r != "Legendary"]  # crafting only
 
 
+def validate_mastery_class(character_class, mastery):
+    """Validate a chosen mastery against the immutable build class."""
+    if mastery and mastery not in VALID_MASTERIES.get(character_class, []):
+        raise ValidationError({"mastery": [
+            f"{mastery} is not a valid mastery for {character_class}. "
+            f"Valid options: {', '.join(VALID_MASTERIES.get(character_class, []))}"
+        ]})
+
+
 # ---------------------------------------------------------------------------
 # User
 # ---------------------------------------------------------------------------
@@ -95,22 +104,15 @@ class BuildCreateSchema(Schema):
     def validate_mastery(self, value, **kwargs):
         # Full cross-field validation in the service layer; basic check here
         all_masteries = [m for ms in VALID_MASTERIES.values() for m in ms]
-        if value not in all_masteries:
+        if value != "" and value not in all_masteries:
             raise ValidationError(f"Unknown mastery: {value}")
 
     @post_load
     def check_mastery_class_match(self, data, **kwargs):
         cls = data.get("character_class")
         mastery = data.get("mastery")
-        if cls and mastery and mastery not in VALID_MASTERIES.get(cls, []):
-            raise ValidationError(
-                {
-                    "mastery": [
-                        f"{mastery} is not a valid mastery for {cls}. "
-                        f"Valid options: {', '.join(VALID_MASTERIES[cls])}"
-                    ]
-                }
-            )
+        if cls:
+            validate_mastery_class(cls, mastery)
         return data
 
 
@@ -119,6 +121,7 @@ class BuildUpdateSchema(Schema):
         unknown = EXCLUDE
 
     name = fields.Str(validate=validate.Length(min=3, max=120))
+    mastery = fields.Str()
     description = fields.Str(validate=validate.Length(max=2000))
     level = fields.Int(validate=validate.Range(min=1, max=100))
     passive_tree = fields.List(fields.Raw())

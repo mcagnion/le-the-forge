@@ -203,6 +203,7 @@ function QuickGearGrid({
               <span className="font-mono text-[9px] uppercase tracking-wider text-forge-dim">
                 {def.label}
               </span>
+              {equipped && <span className="font-mono text-[10px] text-forge-text">{equipped.item_name || "Unresolved item"}</span>}
               {affixCount > 0 && (
                 <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-forge-amber text-forge-bg font-mono text-[10px] font-bold flex items-center justify-center">
                   {affixCount}
@@ -388,7 +389,7 @@ function BuildSummary({ build }: { build: Build }) {
   }
 
   function confirmMasteryChange() {
-    if (!showMasteryConfirm) return;
+    if (showMasteryConfirm === null) return;
     setMastery(showMasteryConfirm);
     // Drop mastery-specific skills that don't belong to the new mastery
     setDraftSkills((prev) =>
@@ -738,6 +739,7 @@ function BuildSummary({ build }: { build: Build }) {
                 onChange={(e) => handleMasteryChangeRequest(e.target.value)}
                 className={inputCls + " mt-1.5"}
               >
+                <option value="">No mastery</option>
                 {masteryOptions.map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
@@ -824,13 +826,13 @@ function BuildSummary({ build }: { build: Build }) {
       </div>
 
       {/* Mastery change confirmation modal */}
-      {showMasteryConfirm && (
+      {showMasteryConfirm !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="w-full max-w-sm rounded-lg border border-forge-border bg-forge-bg p-6 shadow-2xl">
             <h3 className="font-display text-lg font-bold text-forge-amber">Change Mastery?</h3>
             <p className="mt-2 font-body text-sm text-forge-muted">
-              Switching from <strong className="text-forge-text">{mastery}</strong> to{" "}
-              <strong className="text-forge-text">{showMasteryConfirm}</strong> will remove
+              Switching from <strong className="text-forge-text">{mastery || "No mastery"}</strong> to{" "}
+              <strong className="text-forge-text">{showMasteryConfirm || "No mastery"}</strong> will remove
               skills exclusive to your current mastery. Passive tree allocations will be preserved
               but mastery-specific nodes may become locked.
             </p>
@@ -902,7 +904,7 @@ export default function BuildPlannerPage() {
     if (imported.name) setName(imported.name);
     if (imported.description) setDescription(imported.description);
     if (imported.character_class) handleClassChange(imported.character_class as CharacterClass);
-    if (imported.mastery) setMastery(imported.mastery);
+    if (typeof imported.mastery === "string") setMastery(imported.mastery);
     if (typeof imported.level === "number") setLevel(imported.level);
     if (typeof (imported as any).is_ssf === "boolean") setIsSsf((imported as any).is_ssf);
     if (typeof (imported as any).is_hc === "boolean") setIsHc((imported as any).is_hc);
@@ -917,7 +919,7 @@ export default function BuildPlannerPage() {
         spec_tree: Array.isArray(s.spec_tree) ? s.spec_tree : [],
       })));
     }
-    if (Array.isArray(imported.gear) && imported.gear.length > 0) {
+    if (Array.isArray(imported.gear)) {
       setDraftGear(imported.gear as GearSlot[]);
     }
   }
@@ -973,7 +975,7 @@ export default function BuildPlannerPage() {
         }
       } else {
         if (draftClass) setCharacterClass(draftClass);
-        if (draft.mastery) setMastery(draft.mastery);
+        if (typeof draft.mastery === "string") setMastery(draft.mastery);
         if (Array.isArray(draft.draftSkills)) setDraftSkills(draft.draftSkills);
       }
       if (typeof draft.level === "number") setLevel(draft.level);
@@ -1310,6 +1312,7 @@ export default function BuildPlannerPage() {
                 onChange={(e) => handleMasteryChange(e.target.value)}
                 className={inputCls + " mt-1.5"}
               >
+                <option value="">No mastery</option>
                 {masteryOptions.map((m) => <option key={m}>{m}</option>)}
               </select>
             </label>

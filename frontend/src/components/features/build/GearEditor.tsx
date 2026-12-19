@@ -21,8 +21,8 @@ import ItemPicker from "./ItemPicker";
 // Constants
 // ---------------------------------------------------------------------------
 
-const WEAPON_SLOTS  = new Set(["sword","axe","mace","dagger","sceptre","wand","staff","bow","two_handed_spear"]);
-const OFFHAND_SLOTS = new Set(["shield","quiver","catalyst"]);
+const WEAPON_SLOTS  = new Set(["weapon","sword","axe","mace","dagger","sceptre","wand","staff","bow","two_handed_spear"]);
+const OFFHAND_SLOTS = new Set(["offhand","shield","quiver","catalyst"]);
 const IDOL_SLOTS    = new Set(["idol_1x1_eterra","idol_1x3","idol_1x4","idol_2x2"]);
 
 // ---------------------------------------------------------------------------
@@ -891,6 +891,24 @@ export default function GearEditor({ gear, onChange, readOnly }: Props) {
             )}
           </div>
         </div>
+      )}
+
+      {gear.some((item) => item._raw) && (
+        <details className="mt-4 font-mono text-xs text-forge-dim">
+          <summary className="cursor-pointer">Imported item details</summary>
+          <p className="my-2">Imported identities and tiers. Rolled stat values are not calculated; simulation may differ from the source character.</p>
+          <ul className="space-y-2">
+            {gear.filter((item) => item._raw).map((item, index) => (
+              <li key={`${item.source_slot ?? item.slot}-${index}`}>
+                <strong className="text-forge-text">{item.item_name || "Unresolved item"}</strong>
+                {" · "}{item.source_slot ?? item.slot}
+                {(item.affixes ?? []).map((affix, affixIndex) => (
+                  <div key={affixIndex}>{affix.name || "Unresolved affix"} · T{affix.tier ?? "?"}</div>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {/* ── Hover tooltip ── */}

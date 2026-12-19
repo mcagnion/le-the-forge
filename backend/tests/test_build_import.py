@@ -1369,8 +1369,7 @@ class TestBaseItemDecoding:
 
     @patch("app.services.importers.lastepochtools_importer._requests.get")
     def test_unresolvable_item_with_ur_field(self, mock_get):
-        """When base_id can't decode but ur is non-zero, rarity='unique'."""
-        # 9-char base64 string is always invalid
+        """A valid unique ID without a catalog mapping retains an unresolved name."""
         html = '''
         <html><body><script>
         window["buildInfo"] = {
@@ -1396,7 +1395,8 @@ class TestBaseItemDecoding:
         gear = result.build_data["gear"]
         assert len(gear) == 1
         assert gear[0]["rarity"] == "unique"
-        assert gear[0]["item_name"] == "Unknown Unique"
+        assert gear[0]["item_name"] is None
+        assert gear[0]["_raw"]["id"] == "UAzAs4DiA"
 
     @patch("app.services.importers.lastepochtools_importer._requests.get")
     def test_ring_slot_never_resolves_to_helmet(self, mock_get):
